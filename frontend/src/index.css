@@ -1,0 +1,473 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* Width of the navbar content and every website page */
+@utility page-width {
+  width: 100%;
+  max-width: 120rem;
+  margin-inline: auto;
+  padding-inline: 1rem;
+  @media (width >= 40rem) {
+    padding-inline: 1.5rem;
+  }
+  @media (width >= 64rem) {
+    padding-inline: 2.5rem;
+  }
+}
+
+@theme {
+  /* Brand scale built from the Orkas navy */
+  --color-blue-50: #f4f2fc;
+  --color-blue-100: #e8e4f8;
+  --color-blue-200: #d0c8f0;
+  --color-blue-300: #aea1e3;
+  --color-blue-400: #8674d2;
+  --color-blue-500: #6450bd;
+  --color-blue-600: #4a369f;
+  --color-blue-700: #382780;
+  --color-blue-800: #291b60;
+  --color-blue-900: #1b1340;
+  --color-blue-950: #120c2c;
+  --color-indigo-50: #f4f2fc;
+  --color-indigo-100: #e8e4f8;
+  --color-indigo-200: #d0c8f0;
+  --color-indigo-300: #aea1e3;
+  --color-indigo-400: #8674d2;
+  --color-indigo-500: #6450bd;
+  --color-indigo-600: #4a369f;
+  --color-indigo-700: #382780;
+  --color-indigo-800: #291b60;
+  --color-indigo-900: #1b1340;
+  --color-indigo-950: #120c2c;
+}
+
+:root {
+  --canvas-bg: #f8fafc;
+  --surface-white: #ffffff;
+  --primary-blue: #4a369f;
+  --primary-indigo: #382780;
+  --background: #f8fafc;
+  --foreground: #0f172a;
+  --card: oklch(1 0 0);
+  --card-foreground: #0f172a;
+  --popover: oklch(1 0 0);
+  --popover-foreground: #0f172a;
+  --primary: #4a369f;
+  --primary-foreground: #ffffff;
+  --secondary: #e8e4f8;
+  --secondary-foreground: #291b60;
+  --muted: #f1f5f9;
+  --muted-foreground: #64748b;
+  --accent: #f4f2fc;
+  --accent-foreground: #291b60;
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: #e2e8f0;
+  --input: #cbd5e1;
+  --ring: #8674d2;
+  --chart-1: #4a369f;
+  --chart-2: #ffc629;
+  --chart-3: #8674d2;
+  --chart-4: #1b1340;
+  --chart-5: #aea1e3;
+  --radius: 0.625rem;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #3f3a5a;
+  --sidebar-primary: #4a369f;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #f4f2fc;
+  --sidebar-accent-foreground: #291b60;
+  --sidebar-border: #e8e4f8;
+  --sidebar-ring: #8674d2;
+}
+
+@layer base {
+  body {
+    background-color: var(--canvas-bg);
+    color: #0f172a;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    @apply bg-background text-foreground;
+  }
+
+  /* Scrollbars are hidden everywhere; scrolling itself still works */
+  * {
+    scrollbar-width: none;
+  }
+  ::-webkit-scrollbar {
+    display: none;
+  }
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+  }
+}
+
+/* ==========================================================
+   MODERN & ELEGANT DESIGN SYSTEM UTILITIES
+   ========================================================== */
+
+/* Modern Elevated Card */
+.modern-card,
+.neu-card {
+  background: #ffffff;
+  border-radius: 1.5rem;
+  border: 1px solid rgba(226, 232, 240, 0.9);
+  box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.05), 0 2px 6px -1px rgba(15, 23, 42, 0.02);
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.modern-card-hover:hover,
+.neu-card-hover:hover {
+  transform: translateY(-3px);
+  border-color: rgba(147, 197, 253, 0.6);
+  box-shadow: 0 20px 35px -8px rgba(15, 23, 42, 0.09), 0 4px 12px -2px rgba(74, 54, 159, 0.06);
+}
+
+/* Translucent Frosted Glass Panel */
+.glass-panel {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  box-shadow: 0 10px 30px -5px rgba(15, 23, 42, 0.04);
+}
+
+/* Flat Accent Surface */
+.neu-flat,
+.neu-flat-sm,
+.neu-flat-lg {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+/* Recessed / Inset / Input Containers */
+.neu-inset,
+.neu-inset-sm,
+.neu-well {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 1rem;
+}
+
+/* Modern Input & Form Fields */
+.modern-input,
+.neu-input {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 1rem;
+  color: #0f172a;
+  outline: none;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.modern-input:focus,
+.neu-input:focus {
+  border-color: #6450bd;
+  box-shadow: 0 0 0 4px rgba(100, 80, 189, 0.12);
+}
+
+/* Primary Vibrant Action Button */
+.btn-primary,
+.neu-button-primary {
+  background: #4a369f;
+  color: #ffffff;
+  font-weight: 700;
+  border-radius: 1rem;
+  box-shadow: 0 4px 14px 0 rgba(74, 54, 159, 0.35);
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  border: none;
+}
+
+.btn-primary:hover,
+.neu-button-primary:hover {
+  background: #382780;
+  box-shadow: 0 6px 20px rgba(74, 54, 159, 0.45);
+  transform: translateY(-1px);
+}
+
+.btn-primary:active,
+.neu-button-primary:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 8px rgba(74, 54, 159, 0.3);
+}
+
+/* Secondary Button */
+.btn-secondary,
+.neu-button {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  color: #334155;
+  font-weight: 600;
+  border-radius: 1rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  transition: all 0.2s ease;
+}
+
+.btn-secondary:hover,
+.neu-button:hover {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+  color: #0f172a;
+  transform: translateY(-1px);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.06);
+}
+
+.btn-secondary:active,
+.neu-button:active {
+  transform: translateY(0);
+  background: #f1f5f9;
+}
+
+/* Rounded Pill Chips */
+.neu-pill {
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  border-radius: 9999px;
+  color: #334155;
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+
+.neu-pill:hover {
+  background: #e2e8f0;
+  color: #0f172a;
+}
+
+.neu-pill-active {
+  background: #f4f2fc;
+  border-color: #d0c8f0;
+  color: #4a369f;
+  font-weight: 700;
+}
+
+/* Icon Buttons */
+.neu-icon-btn {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.875rem;
+  color: #64748b;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  transition: all 0.2s ease;
+}
+
+.neu-icon-btn:hover {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+  color: #0f172a;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.06);
+}
+
+.neu-icon-btn:active {
+  transform: translateY(0);
+}
+
+@theme inline {
+  --font-heading: var(--font-sans);
+  /* Poppins draws English and numbers. It has no Khmer letters, so Khmer falls to Kantumruy Pro. */
+  --font-sans: "Poppins", "Kantumruy Pro", sans-serif;
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+.dark {
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.922 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.556 0 0);
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --sidebar: oklch(0.205 0 0);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.556 0 0);
+}
+
+/* Orkas mascot */
+.mascot-eyes {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.mascot-arm {
+  transform-origin: 53px 53px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mascot-eyes {
+    animation: mascot-blink 4.5s infinite;
+  }
+  .mascot-card:hover .mascot-arm {
+    animation: mascot-wave 0.7s ease-in-out;
+  }
+  .mascot-sleepy {
+    animation: mascot-breathe 3.2s ease-in-out infinite;
+  }
+  .mascot-zzz path {
+    animation: mascot-zzz 2.4s ease-in-out infinite;
+  }
+  .mascot-zzz path:last-child {
+    animation-delay: 0.6s;
+  }
+  .mascot-search {
+    animation: mascot-look 2.2s ease-in-out infinite;
+  }
+  .mascot-search .mascot-eyes {
+    animation: mascot-eyes-look 2.2s ease-in-out infinite;
+  }
+  .mascot-party {
+    animation: mascot-jump 0.7s ease-in-out infinite;
+  }
+}
+@keyframes mascot-breathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.04) translateY(-1%); }
+}
+@keyframes mascot-zzz {
+  0%, 100% { opacity: 0.25; }
+  50% { opacity: 1; }
+}
+@keyframes mascot-look {
+  0%, 100% { transform: translateX(-10%) rotate(-8deg); }
+  50% { transform: translateX(10%) rotate(8deg); }
+}
+@keyframes mascot-eyes-look {
+  0%, 100% { transform: translateX(-10%); }
+  50% { transform: translateX(10%); }
+}
+@keyframes mascot-jump {
+  0%, 100% { transform: translateY(0) scale(1.04, 0.96); }
+  50% { transform: translateY(-9%) scale(0.98, 1.03); }
+}
+@keyframes mascot-blink {
+  0%, 94%, 100% { transform: scaleY(1); }
+  97% { transform: scaleY(0.1); }
+}
+@keyframes mascot-wave {
+  0%, 100% { transform: rotate(0); }
+  25% { transform: rotate(-22deg); }
+  75% { transform: rotate(14deg); }
+}
+
+/* The bell shakes when a notification arrives */
+@media (prefers-reduced-motion: no-preference) {
+  .bell-ring {
+    transform-origin: 50% 10%;
+    animation: bell-ring 0.9s ease-in-out;
+  }
+}
+@keyframes bell-ring {
+  0%, 100% { transform: rotate(0); }
+  15% { transform: rotate(18deg); }
+  35% { transform: rotate(-16deg); }
+  55% { transform: rotate(10deg); }
+  75% { transform: rotate(-6deg); }
+}
+
+/* Employer and admin areas on a 1920x1080 screen at 125% Windows scale (1536px wide):
+   smaller text, menus and dialogs too. Every other screen keeps the normal size. */
+@media (min-width: 768px) and (max-width: 1536px) and (min-resolution: 1.2dppx) and (max-resolution: 1.3dppx) {
+  body:has([data-dashboard]) {
+    font-size: 0.875rem;
+    --sidebar-text: 0.875rem;
+    --sidebar-label: 0.75rem;
+    --text-sm: 0.8125rem;
+    --text-base: 0.875rem;
+    --text-lg: 1rem;
+    --text-xl: 1.125rem;
+    --text-2xl: 1.25rem;
+    --text-3xl: 1.5rem;
+    --text-4xl: 1.75rem;
+  }
+}
+
+/* A CV made from the profile: hidden on the screen, and the only thing on paper */
+#print-root {
+  display: none;
+}
+@media print {
+  @page {
+    size: A4;
+    margin: 0;
+  }
+  body:has(> #print-root) > *:not(#print-root) {
+    display: none !important;
+  }
+  body:has(> #print-root) {
+    overflow: visible !important;
+    background: #fff !important;
+  }
+  #print-root {
+    display: block;
+  }
+}
+
+/* Behind the messages of a chat: small drawings about work on a soft color */
+.chat-wallpaper {
+  background-color: #dcd5f3;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' fill='none' stroke='%234a369f' stroke-opacity='.13' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 32h30v20H20zM29 32v-5h12v5M20 41h30'/%3E%3Cpath d='m98 22 34 12-34 12 6-12zM104 34h14'/%3E%3Cpath d='m182 20 4 9 10 1-8 7 3 10-9-6-9 6 3-10-8-7 10-1z'/%3E%3Ccircle cx='38' cy='104' r='10'/%3E%3Cpath d='m45 112 9 9'/%3E%3Cpath d='M98 92h28a5 5 0 0 1 5 5v14a5 5 0 0 1-5 5h-16l-8 8v-8h-4a5 5 0 0 1-5-5V97a5 5 0 0 1 5-5zM102 104h.1M112 104h.1M122 104h.1'/%3E%3Cpath d='M172 90h16l8 8v24h-24zM188 90v8h8M178 106h12M178 113h12'/%3E%3Cpath d='M22 176h22v12a8 8 0 0 1-8 8h-6a8 8 0 0 1-8-8zM44 180h4a5 5 0 0 1 0 10h-4M28 170v-5M36 170v-5'/%3E%3Ccircle cx='112' cy='180' r='13'/%3E%3Cpath d='M112 172v8l6 4'/%3E%3Cpath d='M186 194s-14-8-14-17a7 7 0 0 1 14-3 7 7 0 0 1 14 3c0 9-14 17-14 17z'/%3E%3Cpath d='M74 66h.1M150 68h.1M74 146h.1M150 146h.1'/%3E%3C/svg%3E"),
+    linear-gradient(160deg, #e9e3fb, #d3def8 50%, #f3e4f1);
+}

@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/logo/orkas-app-icon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Orkas | ស្វែងរកការងារ</title>
+    <meta name="theme-color" content="#1b1340" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,600&family=Kantumruy+Pro:ital,wght@0,100..700;1,100..700&display=swap" />
+    <script>
+      // Suppress third-party / Chrome Extension errors (e.g. web-vitals / React DevTools reportAllChanges reading 'startTime')
+      window.onerror = function (message, source, lineno, colno, error) {
+        var str =
+          (message || "") +
+          " " +
+          (source || "") +
+          " " +
+          (error?.stack || "") +
+          " " +
+          (error?.message || "");
+        if (
+          str.indexOf("startTime") !== -1 ||
+          str.indexOf("reportAllChanges") !== -1
+        ) {
+          return true; // suppresses the uncaught error in browser DevTools
+        }
+      };
+
+      window.addEventListener(
+        "error",
+        function (event) {
+          var str =
+            (event?.message || "") +
+            " " +
+            (event?.filename || "") +
+            " " +
+            (event?.error?.message || "") +
+            " " +
+            (event?.error?.stack || "");
+          if (
+            str.indexOf("startTime") !== -1 ||
+            str.indexOf("reportAllChanges") !== -1
+          ) {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            return true;
+          }
+        },
+        true,
+      );
+
+      window.addEventListener(
+        "unhandledrejection",
+        function (event) {
+          var str =
+            (event?.reason?.message || "") +
+            " " +
+            (event?.reason?.stack || "");
+          if (
+            str.indexOf("startTime") !== -1 ||
+            str.indexOf("reportAllChanges") !== -1
+          ) {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+          }
+        },
+        true,
+      );
+
+      var prevConsoleError = console.error;
+      console.error = function () {
+        var msg = Array.prototype.slice
+          .call(arguments)
+          .map(function (a) {
+            return typeof a === "object"
+              ? (a && (a.message || a.stack)) || ""
+              : String(a);
+          })
+          .join(" ");
+        if (
+          msg.indexOf("startTime") !== -1 ||
+          msg.indexOf("reportAllChanges") !== -1
+        ) {
+          return;
+        }
+        prevConsoleError.apply(console, arguments);
+      };
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

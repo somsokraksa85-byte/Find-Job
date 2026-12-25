@@ -1,0 +1,15 @@
+config.bat
+node_modules
+
+_quarantine/
+scratch/
+# Only for this computer
+*.bat
+*.sql
+*.dump
+
+# Local settings and secrets
+.env
+.env.*
+!.env.example
+.claude/settings.local.json

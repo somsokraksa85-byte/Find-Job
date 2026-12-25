@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Orkas">
+  <circle cx="27" cy="27" r="20" fill="none" stroke="#FFFFFF" stroke-width="8"/>
+  <path d="M45.5 45.5 57 57" fill="none" stroke="#FFC629" stroke-width="8" stroke-linecap="round"/>
+  <path d="M23.5 21.5v-1.3a1.7 1.7 0 0 1 1.7-1.7h3.6a1.7 1.7 0 0 1 1.7 1.7v1.3" fill="none" stroke="#FFC629" stroke-width="2"/>
+  <path d="M19.7 21.5h14.6a2.2 2.2 0 0 1 2.2 2.2v3.1h-19v-3.1a2.2 2.2 0 0 1 2.2-2.2ZM17.5 28.3h7.4v1.6h4.2v-1.6h7.4v4a2.2 2.2 0 0 1-2.2 2.2H19.7a2.2 2.2 0 0 1-2.2-2.2Z" fill="#FFC629"/>
+</svg>
