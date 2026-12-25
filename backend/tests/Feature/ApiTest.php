@@ -1086,4 +1086,31 @@ class ApiTest extends TestCase
         $this->assertSame([5, 24], [Company::count(), Job::count()]);
         Storage::disk('public')->assertExists('companies/logos/domrey-tech.svg');
     }
+
+    public function test_admin_password_is_reset_once_online(): void
+    {
+        $admin = User::where('email', 'admin@jobportal.com')->first();
+        $admin->createToken('old device');
+        $other = $this->user('seeker');
+        $other->createToken('phone');
+        $before = $other->fresh()->password;
+        $reset = require database_path('migrations/2026_12_25_700000_reset_live_admin_password.php');
+        $_SERVER['ADMIN_PASSWORD'] = 'from+the/server=';
+
+        try {
+            // On a computer nothing changes
+            $reset->up();
+            $this->assertSame(1, $admin->tokens()->count());
+
+            $this->app->detectEnvironment(fn () => 'production');
+            $reset->up();
+        } finally {
+            unset($_SERVER['ADMIN_PASSWORD']);
+        }
+
+        $this->assertSame([0, 1], [$admin->tokens()->count(), $other->tokens()->count()]);
+        $this->assertSame($before, $other->fresh()->password);
+        $this->postJson('/api/auth/login', ['email' => $admin->email, 'password' => 'password123'])->assertUnauthorized();
+        $this->postJson('/api/auth/login', ['email' => $admin->email, 'password' => 'from+the/server='])->assertOk();
+    }
 }
