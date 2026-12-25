@@ -1,4 +1,15 @@
-# Tells Render how to put the website online (two free services).
+# Tells Render how to put the website online (free plans only).
+# Nothing has to be typed in: Render makes the passwords and connects the database.
+
+# Render deletes a free database after about 30 days. To keep the data, make a
+# database on Neon and put its link in DATABASE_URL of orkas-api before that.
+databases:
+  - name: orkas-db
+    plan: free
+    region: singapore
+    databaseName: orkas
+    user: orkas
+
 services:
   - type: web
     name: orkas-api
@@ -27,24 +38,18 @@ services:
         value: pgsql
       - key: DB_PERSISTENT
         value: "false"
-      # Uploaded photos and CVs are kept in this private Neon bucket
-      - key: AWS_BUCKET
-        value: orkas-files
-      - key: AWS_REGION
-        value: ap-southeast-1
-      # Render asks for the ones below
-      - key: AWS_ENDPOINT_URL_S3
-        sync: false
-      - key: AWS_ACCESS_KEY_ID
-        sync: false
-      - key: AWS_SECRET_ACCESS_KEY
-        sync: false
       - key: DATABASE_URL
-        sync: false
+        fromDatabase:
+          name: orkas-db
+          property: connectionString
+      # Render makes this password: read it in the Environment page of orkas-api
       - key: ADMIN_PASSWORD
-        sync: false
+        generateValue: true
       - key: FRONTEND_URL
-        sync: false
+        value: https://orkas.onrender.com
+      # Uploaded files are lost when the free server restarts. To keep them, add
+      # AWS_ENDPOINT_URL_S3, AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, AWS_BUCKET
+      # and AWS_REGION from a private Neon bucket.
 
   - type: web
     name: orkas
@@ -55,9 +60,8 @@ services:
     envVars:
       - key: NODE_VERSION
         value: "24"
-      # Render asks for this one: the API address with /api at the end
       - key: VITE_API_URL
-        sync: false
+        value: https://orkas-api.onrender.com/api
     routes:
       - type: rewrite
         source: /*
