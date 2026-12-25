@@ -9,9 +9,11 @@ use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 /**
- * Five made-up companies with five jobs each, for local development only.
+ * Five made-up companies with five jobs each.
+ * Online it only runs when SEED_SAMPLE_DATA=true (see docker/start.sh).
  * Safe to run again: existing companies and jobs are left as they are.
  * Run with: php artisan db:seed --class=SampleCompanySeeder
  */
@@ -19,10 +21,6 @@ class SampleCompanySeeder extends Seeder
 {
     public function run(): void
     {
-        if (!app()->isLocal()) {
-            return;
-        }
-
         DB::transaction(function () {
             $categories = Category::pluck('id', 'slug');
             $types = JobType::pluck('id', 'name');
@@ -32,7 +30,8 @@ class SampleCompanySeeder extends Seeder
                 $email = $data['key'] . '@jobportal.com';
                 $user = User::firstOrCreate(['email' => $email], [
                     'name' => $data['name'] . ' HR',
-                    'password' => 'password123',
+                    // This code is public, so online nobody may know the password
+                    'password' => app()->isLocal() ? 'password123' : Str::random(40),
                     'role' => 'employer',
                     'status' => 'active',
                 ]);
@@ -40,6 +39,11 @@ class SampleCompanySeeder extends Seeder
                 $logo = "companies/logos/{$data['key']}.svg";
                 if (!Storage::disk('public')->exists($logo)) {
                     Storage::disk('public')->put($logo, file_get_contents(__DIR__ . "/logos/{$data['key']}.svg"));
+                }
+
+                // Online this runs at every start: only the lost logos come back, not what an admin deleted
+                if (app()->isProduction() && !$user->wasRecentlyCreated) {
+                    continue;
                 }
 
                 $company = $user->company()->firstOrCreate([], [

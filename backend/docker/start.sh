@@ -14,6 +14,9 @@ esac
 
 php artisan migrate --force
 php artisan db:seed --force
+if [ "$SEED_SAMPLE_DATA" = "true" ]; then
+    php artisan db:seed --class=SampleCompanySeeder --force
+fi
 php artisan config:cache
 php artisan view:cache
 chown -R www-data:www-data storage bootstrap/cache

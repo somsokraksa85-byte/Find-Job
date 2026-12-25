@@ -1045,4 +1045,23 @@ class ApiTest extends TestCase
         $this->assertSame($same->id, $ids[0]);
         $this->assertNotContains($job->id, $ids);
     }
+
+    public function test_sample_companies_are_safe_online(): void
+    {
+        Storage::fake('public');
+        $this->app->detectEnvironment(fn () => 'production');
+        $seeder = new \Database\Seeders\SampleCompanySeeder();
+        $seeder->run();
+
+        $this->assertSame([5, 25], [Company::count(), Job::count()]);
+        $this->getJson('/api/jobs')->assertOk()->assertJsonPath('data.total', 25);
+        $this->postJson('/api/auth/login', ['email' => 'domrey-tech@jobportal.com', 'password' => 'password123'])->assertUnauthorized();
+
+        // The next start brings back a lost logo, but not a deleted job
+        Job::first()->delete();
+        Storage::disk('public')->delete('companies/logos/domrey-tech.svg');
+        $seeder->run();
+        $this->assertSame([5, 24], [Company::count(), Job::count()]);
+        Storage::disk('public')->assertExists('companies/logos/domrey-tech.svg');
+    }
 }

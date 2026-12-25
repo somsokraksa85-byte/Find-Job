@@ -45,6 +45,9 @@ services:
       # Render makes this password: read it in the Environment page of orkas-api
       - key: ADMIN_PASSWORD
         generateValue: true
+      # Made-up companies and jobs, so that visitors do not see an empty website
+      - key: SEED_SAMPLE_DATA
+        value: "true"
       - key: FRONTEND_URL
         value: https://orkas.onrender.com
       # Uploaded files are lost when the free server restarts. To keep them, add
