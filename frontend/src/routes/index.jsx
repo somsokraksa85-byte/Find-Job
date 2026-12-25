@@ -100,7 +100,7 @@ const RoleRedirect = () => {
     case "employer":
       return <Navigate to="/employer" replace />;
     case "seeker":
-      return <Navigate to="/jobs" replace />;
+      return <Navigate to="/" replace />;
     default:
       return <Navigate to="/" replace />;
   }
@@ -147,7 +147,7 @@ const AppRoutes = () => {
             </ProtectedRoute>
           }
         >
-          <Route index element={<Navigate to="/jobs" replace />} />
+          <Route index element={<Navigate to="/" replace />} />
           <Route path="profile" element={<SeekerProfile />} />
           <Route path="resume" element={<SeekerResume />} />
           <Route path="applications" element={<SeekerApplications />} />

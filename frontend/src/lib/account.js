@@ -1,6 +1,6 @@
 /** Where someone lands after signing in. `from` is the page that asked for it. */
 export const afterSignIn = (user, from) => {
-  if (user.role === "seeker") return from && !/^\/(admin|employer)(\/|$)/.test(from) ? from : "/jobs";
+  if (user.role === "seeker") return from && !/^\/(admin|employer)(\/|$)/.test(from) ? from : "/";
   const own = `/${user.role}`;
   return from === own || from?.startsWith(`${own}/`) ? from : own;
 };
