@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\CloudinaryPictures;
 use Illuminate\Support\Facades\Storage;
 use League\Flysystem\UnableToReadFile;
 use Symfony\Component\Mime\MimeTypes;
@@ -11,6 +12,11 @@ class PictureController extends Controller
     /** Shows a public picture from wherever uploads are kept */
     public function __invoke(string $path)
     {
+        // Old links keep working when the pictures are on Cloudinary
+        if (config('filesystems.disks.public.driver') === 'cloudinary') {
+            return redirect()->away(CloudinaryPictures::url($path));
+        }
+
         try {
             $picture = Storage::disk('public')->get($path);
         } catch (UnableToReadFile) {

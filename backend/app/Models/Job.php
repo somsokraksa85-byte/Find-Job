@@ -191,6 +191,6 @@ class Job extends Model
             return $this->image;
         }
 
-        return url('storage/' . $this->image);
+        return \App\Support\CloudinaryPictures::url($this->image);
     }
 }

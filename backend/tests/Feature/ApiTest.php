@@ -1137,4 +1137,65 @@ class ApiTest extends TestCase
         $this->postJson('/api/auth/login', ['email' => 'admin@jobportal.com', 'password' => 'from+the/server='])
             ->assertOk()->assertJsonPath('data.role', 'admin');
     }
+
+    public function test_pictures_go_to_cloudinary_and_cvs_do_not(): void
+    {
+        $account = \App\Support\CloudinaryPictures::account(' CLOUDINARY_URL=cloudinary://123:s3cr-et_X@demo ');
+        $this->assertSame(['cloud' => 'demo', 'key' => '123', 'secret' => 's3cr-et_X'], $account);
+        $this->assertNull(\App\Support\CloudinaryPictures::account('cloudinary://<your_api_key>:<your_api_secret>@demo'));
+        $this->assertNull(\App\Support\CloudinaryPictures::account(''));
+
+        $root = storage_path('framework/testing/cloudinary');
+        config(['filesystems.disks.public' => ['driver' => 'cloudinary', 'account' => $account, 'throw' => true,
+            'files' => ['driver' => 'local', 'root' => $root]]]);
+        Storage::forgetDisk('public');
+        $broken = false;
+        \Illuminate\Support\Facades\Http::preventStrayRequests();
+        \Illuminate\Support\Facades\Http::fake(function ($request) use (&$broken) {
+            return $broken
+                ? \Illuminate\Support\Facades\Http::response(['error' => ['message' => 'Invalid Signature']], 401)
+                : \Illuminate\Support\Facades\Http::response(['result' => 'ok', 'resources' => []]);
+        });
+        $sent = fn () => \Illuminate\Support\Facades\Http::recorded()->map(fn ($pair) => $pair[0]);
+
+        try {
+            $boss = $this->employer();
+            $company = $boss->company;
+            Sanctum::actingAs($boss);
+            $url = "/api/companies/{$company->id}";
+            $logo = $this->post("$url/logo", ['logo' => UploadedFile::fake()->image('a.png', 50, 50)])->assertOk()->json('data.logo_url');
+            $path = $company->fresh()->logo;
+            $this->assertSame("https://res.cloudinary.com/demo/image/upload/orkas/$path", $logo);
+            $this->get("/storage/$path")->assertRedirect($logo);
+
+            // The signature is what Cloudinary expects, and the secret is not sent
+            $upload = $sent()->first();
+            $this->assertSame('https://api.cloudinary.com/v1_1/demo/image/upload', $upload->url());
+            $field = collect($upload->data())->pluck('contents', 'name');
+            $id = 'orkas/' . substr($path, 0, -4);
+            $this->assertSame($id, $field['public_id']);
+            $this->assertSame(sha1("invalidate=true&overwrite=true&public_id=$id&timestamp={$field['timestamp']}s3cr-et_X"), $field['signature']);
+            $this->assertStringNotContainsString('s3cr-et_X', $upload->body());
+
+            // A new logo removes the old one
+            $this->post("$url/logo", ['logo' => UploadedFile::fake()->image('b.jpg', 50, 50)])->assertOk();
+            $this->assertSame($id, $sent()->first(fn ($request) => str_ends_with($request->url(), '/image/destroy'))['public_id']);
+
+            // If Cloudinary refuses, the company keeps the logo it had
+            $before = $company->fresh()->logo;
+            $broken = true;
+            $this->post("$url/logo", ['logo' => UploadedFile::fake()->image('c.png', 50, 50)])->assertServerError();
+            $this->assertSame($before, $company->fresh()->logo);
+            $broken = false;
+
+            // A CV is private: it never goes to Cloudinary
+            $count = $sent()->count();
+            Sanctum::actingAs($this->user('seeker'));
+            $cv = $this->post('/api/seeker/resumes', ['title' => 'CV', 'file' => UploadedFile::fake()->create('cv.pdf', 10, 'application/pdf')])->assertCreated()->json('data.file');
+            $this->assertFileExists("$root/$cv");
+            $this->assertSame($count, $sent()->count());
+        } finally {
+            \Illuminate\Support\Facades\File::deleteDirectory($root);
+        }
+    }
 }

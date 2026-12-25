@@ -15,8 +15,10 @@ esac
 php artisan migrate --force
 php artisan db:seed --force
 if [ "$SEED_SAMPLE_DATA" = "true" ]; then
-    php artisan db:seed --class=SampleCompanySeeder --force
+    # The website must open even if the pictures cannot be saved right now
+    php artisan db:seed --class=SampleCompanySeeder --force || echo "Sample companies: failed"
 fi
+php artisan pictures:check || true
 php artisan config:cache
 php artisan view:cache
 chown -R www-data:www-data storage bootstrap/cache

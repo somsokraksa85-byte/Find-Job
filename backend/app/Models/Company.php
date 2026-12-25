@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\CloudinaryPictures;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -58,7 +59,7 @@ class Company extends Model
             return $this->logo;
         }
 
-        return url('storage/' . $this->logo);
+        return CloudinaryPictures::url($this->logo);
     }
 
     /**
@@ -74,7 +75,7 @@ class Company extends Model
             return $this->cover_image;
         }
 
-        return url('storage/' . $this->cover_image);
+        return CloudinaryPictures::url($this->cover_image);
     }
 
     /**

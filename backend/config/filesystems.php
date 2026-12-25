@@ -15,6 +15,17 @@ $bucket = env('AWS_ENDPOINT_URL_S3') ? [
     'throw' => true,
 ] : null;
 
+$public = $bucket ? $bucket + ['root' => 'public'] : [
+    'driver' => 'local',
+    'root' => storage_path('app/public'),
+    'url' => env('APP_URL').'/storage',
+    'visibility' => 'public',
+    'throw' => false,
+];
+
+// With CLOUDINARY_URL, logos, covers and job pictures go to Cloudinary. CVs and chat files do not.
+$cloudinary = App\Support\CloudinaryPictures::account(env('CLOUDINARY_URL'));
+
 return [
 
     /*
@@ -51,13 +62,9 @@ return [
             'throw' => false,
         ],
 
-        'public' => $bucket ? $bucket + ['root' => 'public'] : [
-            'driver' => 'local',
-            'root' => storage_path('app/public'),
-            'url' => env('APP_URL').'/storage',
-            'visibility' => 'public',
-            'throw' => false,
-        ],
+        'public' => $cloudinary
+            ? ['driver' => 'cloudinary', 'account' => $cloudinary, 'files' => $public, 'throw' => true]
+            : $public,
 
         's3' => [
             'driver' => 's3',

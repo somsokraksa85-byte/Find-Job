@@ -50,9 +50,10 @@ services:
         value: "true"
       - key: FRONTEND_URL
         value: https://orkas.onrender.com
-      # Uploaded files are lost when the free server restarts. To keep them, add
-      # AWS_ENDPOINT_URL_S3, AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, AWS_BUCKET
-      # and AWS_REGION from a private Neon bucket.
+      # Uploaded files are lost when the free server restarts.
+      # Logos, covers and job pictures: add CLOUDINARY_URL in the Environment page of orkas-api.
+      # CVs and chat files: add AWS_ENDPOINT_URL_S3, AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY,
+      # AWS_BUCKET and AWS_REGION from a private Neon bucket.
 
   - type: web
     name: orkas
