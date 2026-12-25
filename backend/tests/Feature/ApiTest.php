@@ -1113,4 +1113,28 @@ class ApiTest extends TestCase
         $this->postJson('/api/auth/login', ['email' => $admin->email, 'password' => 'password123'])->assertUnauthorized();
         $this->postJson('/api/auth/login', ['email' => $admin->email, 'password' => 'from+the/server='])->assertOk();
     }
+
+    public function test_admin_login_is_reset_online_after_the_email_changed(): void
+    {
+        $admin = User::where('email', 'admin@jobportal.com')->first();
+        $admin->update(['email' => 'someone@example.com', 'password' => 'forgotten-one']);
+        $admin->createToken('old device');
+        $other = $this->employer();
+        $other->createToken('phone');
+        $before = $other->fresh()->only('email', 'password', 'status');
+        $_SERVER['ADMIN_PASSWORD'] = 'from+the/server=';
+
+        try {
+            $this->app->detectEnvironment(fn () => 'production');
+            (require database_path('migrations/2026_12_25_800000_reset_live_admin_login.php'))->up();
+        } finally {
+            unset($_SERVER['ADMIN_PASSWORD']);
+        }
+
+        $this->assertSame([0, 1], [$admin->tokens()->count(), $other->tokens()->count()]);
+        $this->assertSame($before, $other->fresh()->only('email', 'password', 'status'));
+        $this->postJson('/api/auth/login', ['email' => 'someone@example.com', 'password' => 'forgotten-one'])->assertUnauthorized();
+        $this->postJson('/api/auth/login', ['email' => 'admin@jobportal.com', 'password' => 'from+the/server='])
+            ->assertOk()->assertJsonPath('data.role', 'admin');
+    }
 }
