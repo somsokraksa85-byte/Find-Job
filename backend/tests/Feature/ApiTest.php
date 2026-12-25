@@ -1085,6 +1085,20 @@ class ApiTest extends TestCase
         $seeder->run();
         $this->assertSame([5, 24], [Company::count(), Job::count()]);
         Storage::disk('public')->assertExists('companies/logos/domrey-tech.svg');
+
+        // Every company has a banner. A lost upload gives it back, one that still exists stays, a removed one stays away
+        foreach (Company::all() as $company) {
+            Storage::disk('public')->assertExists([$company->logo, $company->cover_image]);
+        }
+        [$lost, $own, $none] = Company::orderBy('id')->take(3)->get();
+        $banner = $lost->cover_image;
+        Storage::disk('public')->put('companies/covers/mine.jpg', 'x');
+        $lost->update(['cover_image' => 'companies/covers/erased.jpg']);
+        $own->update(['cover_image' => 'companies/covers/mine.jpg']);
+        $none->update(['cover_image' => null]);
+        $seeder->run();
+        $this->assertSame([$banner, 'companies/covers/mine.jpg', null],
+            [$lost->fresh()->cover_image, $own->fresh()->cover_image, $none->fresh()->cover_image]);
     }
 
     public function test_admin_password_is_reset_once_online(): void
@@ -1186,6 +1200,12 @@ class ApiTest extends TestCase
             $broken = true;
             $this->post("$url/logo", ['logo' => UploadedFile::fake()->image('c.png', 50, 50)])->assertServerError();
             $this->assertSame($before, $company->fresh()->logo);
+            $broken = false;
+
+            // At the start of the server: a wrong key is noticed, a good one is used
+            $this->artisan('pictures:check')->expectsOutputToContain('Cloudinary works')->assertExitCode(0);
+            $broken = true;
+            $this->artisan('pictures:check')->expectsOutputToContain('Invalid Signature')->assertExitCode(2);
             $broken = false;
 
             // A CV is private: it never goes to Cloudinary

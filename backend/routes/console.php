@@ -21,7 +21,13 @@ Artisan::command('inspire', function () {
 Artisan::command('pictures:check', function () {
     $link = env('CLOUDINARY_URL');
     if (config('filesystems.disks.public.driver') !== 'cloudinary') {
-        return $this->line('Pictures: ' . ($link ? 'CLOUDINARY_URL is not complete, it must look like cloudinary://key:secret@cloud' : 'no CLOUDINARY_URL') . '. They stay on this server');
+        $this->line('Pictures: ' . ($link ? 'CLOUDINARY_URL is not complete, it must look like cloudinary://key:secret@cloud' : 'no CLOUDINARY_URL') . '. They stay on this server');
+
+        return 0;
     }
-    $this->line('Pictures: ' . (Illuminate\Support\Facades\Storage::disk('public')->getAdapter()->check() ?? 'Cloudinary works'));
+    [$says, $refused] = Illuminate\Support\Facades\Storage::disk('public')->getAdapter()->check();
+    $this->line("Pictures: $says" . ($refused ? '. Correct CLOUDINARY_URL: until then they stay on this server' : ''));
+
+    // Only a wrong key: when Cloudinary is just slow, its pictures are still the right ones
+    return $refused ? 2 : 0;
 })->purpose('Says where uploaded pictures are kept');

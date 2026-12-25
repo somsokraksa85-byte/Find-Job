@@ -37,11 +37,22 @@ class SampleCompanySeeder extends Seeder
                 ]);
 
                 $logo = "companies/logos/{$data['key']}.svg";
-                if (!Storage::disk('public')->exists($logo)) {
-                    Storage::disk('public')->put($logo, file_get_contents(__DIR__ . "/logos/{$data['key']}.svg"));
+                $cover = "companies/covers/{$data['key']}.png";
+                foreach ([$logo, $cover] as $picture) {
+                    if (!Storage::disk('public')->exists($picture)) {
+                        Storage::disk('public')->put($picture, file_get_contents(__DIR__ . substr($picture, strlen('companies'))));
+                    }
                 }
 
-                // Online this runs at every start: only the lost logos come back, not what an admin deleted
+                // An uploaded picture that a restart erased: show the one that belongs to the company again
+                foreach (['logo' => $logo, 'cover_image' => $cover] as $field => $picture) {
+                    $now = $user->company?->$field;
+                    if ($now && !str_starts_with($now, 'http') && $now !== $picture && !Storage::disk('public')->exists($now)) {
+                        $user->company->update([$field => $picture]);
+                    }
+                }
+
+                // Online this runs at every start: only the lost pictures come back, not what an admin deleted
                 if (app()->isProduction() && !$user->wasRecentlyCreated) {
                     continue;
                 }
@@ -49,6 +60,7 @@ class SampleCompanySeeder extends Seeder
                 $company = $user->company()->firstOrCreate([], [
                     'name' => $data['name'],
                     'logo' => $logo,
+                    'cover_image' => $cover,
                     'description' => $data['about'],
                     'industry' => $data['industry'],
                     'company_size' => $data['size'],

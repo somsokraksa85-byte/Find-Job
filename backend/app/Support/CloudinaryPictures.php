@@ -84,12 +84,12 @@ class CloudinaryPictures implements FilesystemAdapter
         return 'Cloudinary: ' . ($answer->json('error.message') ?? 'error ' . $answer->status());
     }
 
-    /** Null when the account works, otherwise what is wrong */
-    public function check(): ?string
+    /** What Cloudinary says about the account, and whether it refuses the key */
+    public function check(): array
     {
         $answer = $this->look('ping');
 
-        return $answer->successful() ? null : $this->problem($answer);
+        return [$answer->successful() ? 'Cloudinary works' : $this->problem($answer), in_array($answer->status(), [401, 403])];
     }
 
     public function fileExists(string $path): bool

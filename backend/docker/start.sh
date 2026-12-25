@@ -14,11 +14,16 @@ esac
 
 php artisan migrate --force
 php artisan db:seed --force
+# A wrong Cloudinary key may not hide all pictures: the server then keeps them itself
+refused=0
+php artisan pictures:check || refused=$?
+if [ "$refused" = 2 ]; then
+    unset CLOUDINARY_URL
+fi
 if [ "$SEED_SAMPLE_DATA" = "true" ]; then
     # The website must open even if the pictures cannot be saved right now
     php artisan db:seed --class=SampleCompanySeeder --force || echo "Sample companies: failed"
 fi
-php artisan pictures:check || true
 php artisan config:cache
 php artisan view:cache
 chown -R www-data:www-data storage bootstrap/cache
