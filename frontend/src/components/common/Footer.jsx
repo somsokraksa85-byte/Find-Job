@@ -163,11 +163,11 @@ const Footer = () => {
           <div className="flex flex-col md:flex-row justify-between items-center text-xs sm:text-sm text-slate-500 gap-4">
             <p>&copy; {currentYear} {site.site_name}. រក្សាសិទ្ធិគ្រប់យ៉ាង។</p>
             <div className="flex flex-wrap justify-center gap-6">
-              <Link to="/about" className="hover:text-blue-600 transition-colors inline-flex items-center gap-1.5">
+              <Link to="/privacy" className="hover:text-blue-600 transition-colors inline-flex items-center gap-1.5">
                 <ShieldCheck className="w-4 h-4 text-slate-400" />
                 គោលការណ៍ឯកជនភាព
               </Link>
-              <Link to="/contact" className="hover:text-blue-600 transition-colors inline-flex items-center gap-1.5">
+              <Link to="/terms" className="hover:text-blue-600 transition-colors inline-flex items-center gap-1.5">
                 <FileText className="w-4 h-4 text-slate-400" />
                 លក្ខខណ្ឌសេវាកម្ម
               </Link>

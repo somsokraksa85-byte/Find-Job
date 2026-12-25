@@ -86,7 +86,7 @@ const Hero = ({ latest, companies, stats, categories, loading }) => {
             <p className="mt-3 sm:mt-5 text-white/80">
               ចង់ជ្រើសរើសបុគ្គលិក?{" "}
               <Link
-                to={user ? (user.role === "admin" ? "/admin/jobs" : "/employer/post-job") : "/register"}
+                to={user ? (user.role === "admin" ? "/admin/jobs" : "/employer/post-job") : "/register?role=employer"}
                 className="inline-flex items-center gap-1.5 min-h-10 font-bold text-[#ffc629] hover:underline underline-offset-4"
               >
                 ប្រកាសការងារ <ArrowRight className="size-4" />

@@ -32,6 +32,7 @@ class AuthController extends Controller
             'password' => 'required|string|min:8|confirmed',
             'phone' => 'nullable|string|max:20',
             'role' => 'required|in:seeker,employer',
+            'company_name' => 'nullable|string|max:255',
         ]);
 
         if ($validator->fails()) {

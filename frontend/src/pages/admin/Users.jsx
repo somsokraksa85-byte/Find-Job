@@ -15,7 +15,7 @@ import FilterChips from "../../components/common/FilterChips";
 import ListSkeleton from "../../components/common/ListSkeleton";
 import PageHeader from "../../components/common/PageHeader";
 import StatusSelect from "../../components/common/StatusSelect";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { UserAvatar } from "@/components/dashboard/AccountMenu";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -23,10 +23,7 @@ import { ROLE_LABEL, USER_STATUS } from "@/lib/status";
 
 const Person = ({ user }) => (
   <div className="flex items-center gap-3 min-w-0">
-    <Avatar className="size-10">
-      <AvatarImage src={user.avatar || undefined} alt="" />
-      <AvatarFallback className="bg-blue-100 text-blue-700 font-bold">{user.name?.charAt(0)}</AvatarFallback>
-    </Avatar>
+    <UserAvatar user={user} className="size-10" />
     <div className="min-w-0">
       <p className="font-semibold text-slate-900 truncate">{user.name}</p>
       <p className="text-sm text-slate-500 truncate">{user.email}</p>

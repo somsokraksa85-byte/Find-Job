@@ -33,9 +33,9 @@ const Navbar = ({ unreadMessages = 0 }) => {
   const [openPanel, setOpenPanel] = useState("");
   const [scrolled, setScrolled] = useState(false);
 
-  // The bar is see-through on top of the dark Home, Jobs, Companies and About headers, and white everywhere else
+  // The bar is see-through on top of the dark Home, Jobs, Companies, About, Contact, Terms and Privacy headers, and white everywhere else
   const onDark =
-    isMenuOpen || (["/", "/jobs", "/companies", "/about"].includes(pathname) && !scrolled && !openPanel);
+    isMenuOpen || (["/", "/jobs", "/companies", "/about", "/contact", "/terms", "/privacy"].includes(pathname) && !scrolled && !openPanel);
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 24);

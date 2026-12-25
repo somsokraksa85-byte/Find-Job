@@ -4,8 +4,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 
-/** Label + input + error message. type="textarea" and type="password" are supported. */
-const FormField = ({ label, name, type = "text", error, optional, ...props }) => {
+/** Label + input + error message. type="textarea" and type="password" are supported. onVisible hears when a password is shown. */
+const FormField = ({ label, name, type = "text", error, optional, onVisible, ...props }) => {
   const [visible, setVisible] = useState(false);
   const isPassword = type === "password";
   const shared = {
@@ -34,7 +34,10 @@ const FormField = ({ label, name, type = "text", error, optional, ...props }) =>
           {isPassword && (
             <button
               type="button"
-              onClick={() => setVisible(!visible)}
+              onClick={() => {
+                setVisible(!visible);
+                onVisible?.(!visible);
+              }}
               aria-label={visible ? "លាក់ពាក្យសម្ងាត់" : "បង្ហាញពាក្យសម្ងាត់"}
               className="absolute inset-y-0 right-0 px-4 text-muted-foreground hover:text-foreground"
             >

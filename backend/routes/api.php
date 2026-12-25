@@ -328,9 +328,14 @@ Route::middleware(['auth:sanctum', 'role:admin'])->prefix('admin')->group(functi
     // ADMIN USERS
     // ================================================================
     Route::get('/users', function () {
+        // Employers without their own photo are shown with the logo of their company
+        $users = \App\Models\User::all();
+        $users->where('role', 'employer')->load('company:id,user_id,name,logo')
+            ->each(fn ($user) => $user->company?->setAppends(['logo_url']));
+
         return response()->json([
             'success' => true,
-            'data' => \App\Models\User::all()
+            'data' => $users
         ]);
     });
 

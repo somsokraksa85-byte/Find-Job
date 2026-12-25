@@ -96,9 +96,8 @@ export const AuthProvider = ({ children }) => {
       toast.success("បានបង្កើតគណនី!");
       return { success: true, user: newUser };
     } catch (error) {
-      const message = error.message || "មិនអាចបង្កើតគណនីបានទេ";
-      toast.error(message);
-      return { success: false, error: message };
+      // The form shows it
+      return { success: false, error: error.message, errors: error.errors };
     }
   }, []);
 
@@ -119,12 +118,8 @@ export const AuthProvider = ({ children }) => {
       toast.success(`សួស្តី ${loggedInUser.name}!`);
       return { success: true, user: loggedInUser };
     } catch (error) {
-      const message =
-        error.message === "Invalid login credentials"
-          ? "អ៊ីមែល ឬពាក្យសម្ងាត់មិនត្រឹមត្រូវ"
-          : error.message || "មិនអាចចូលប្រើបានទេ";
-      toast.error(message);
-      return { success: false, error: message };
+      // The form shows it
+      return { success: false, error: error.message };
     }
   }, []);
 

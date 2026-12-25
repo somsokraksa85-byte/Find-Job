@@ -293,6 +293,28 @@ class ApiTest extends TestCase
         $this->assertDatabaseHas('settings', ['key' => 'site_name', 'value' => 'X']);
     }
 
+    public function test_admin_user_list_has_company_logos_and_deleting_removes_files(): void
+    {
+        Storage::fake('public');
+        Storage::fake('local');
+        $employer = $this->employer();
+        $employer->company->update(['logo' => 'companies/logos/a.png']);
+        $seeker = $this->user('seeker');
+        Storage::disk('public')->put('resumes/cv.pdf', 'x');
+        $seeker->resumes()->create(['title' => 'CV', 'file' => 'resumes/cv.pdf']);
+        Storage::put('chat/a.png', 'x');
+        Message::forceCreate(['sender_id' => $employer->id, 'receiver_id' => $seeker->id, 'message' => '', 'file_path' => 'chat/a.png']);
+
+        Sanctum::actingAs($this->user('admin'));
+        $list = collect($this->getJson('/api/admin/users')->assertOk()->json('data'))->keyBy('id');
+        $this->assertStringEndsWith('/storage/companies/logos/a.png', $list[$employer->id]['company']['logo_url']);
+        $this->assertArrayNotHasKey('company', $list[$seeker->id]);
+
+        $this->deleteJson("/api/admin/users/{$seeker->id}")->assertOk();
+        Storage::disk('public')->assertMissing('resumes/cv.pdf');
+        Storage::assertMissing('chat/a.png');
+    }
+
     public function test_admin_manages_users(): void
     {
         $admin = $this->user('admin');

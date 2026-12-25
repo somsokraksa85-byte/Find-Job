@@ -19,6 +19,8 @@ import Companies from "../pages/Companies";
 import CompanyDetails from "../pages/CompanyDetails";
 import About from "../pages/About";
 import Contact from "../pages/Contact";
+import Terms from "../pages/Terms";
+import Privacy from "../pages/Privacy";
 import Login from "../pages/Login";
 import Register from "../pages/Register";
 import ForgotPassword from "../pages/ForgotPassword";
@@ -122,6 +124,8 @@ const AppRoutes = () => {
         <Route path="companies/:id" element={<CompanyDetails />} />
         <Route path="about" element={<About />} />
         <Route path="contact" element={<Contact />} />
+        <Route path="terms" element={<Terms />} />
+        <Route path="privacy" element={<Privacy />} />
 
         {/* The chat fills the whole screen, so it has no margins */}
         <Route
