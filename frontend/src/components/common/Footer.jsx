@@ -67,6 +67,15 @@ const Footer = () => {
               </li>
               <li>
                 <Link
+                  to="/tips"
+                  className="hover:text-blue-600 transition-colors inline-flex items-center gap-2 group py-0.5"
+                >
+                  <ChevronRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-blue-600 group-hover:translate-x-1 transition-transform" />
+                  គន្លឹះការងារ
+                </Link>
+              </li>
+              <li>
+                <Link
                   to="/about"
                   className="hover:text-blue-600 transition-colors inline-flex items-center gap-2 group py-0.5"
                 >

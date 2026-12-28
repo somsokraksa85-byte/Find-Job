@@ -308,7 +308,16 @@ Route::prefix('contacts')->group(function () {
 // ================================================================
 // ADMIN ROUTES
 // ================================================================
+Route::get('/articles', [App\Http\Controllers\Api\ArticleController::class, 'index']);
+Route::get('/articles/{id}', [App\Http\Controllers\Api\ArticleController::class, 'show'])->whereNumber('id');
+
 Route::middleware(['auth:sanctum', 'role:admin'])->prefix('admin')->group(function () {
+    // Career tips. Changes are a POST too, because PHP reads uploaded files only from a POST.
+    Route::get('/articles', [App\Http\Controllers\Api\ArticleController::class, 'all']);
+    Route::post('/articles', [App\Http\Controllers\Api\ArticleController::class, 'store']);
+    Route::post('/articles/{id}', [App\Http\Controllers\Api\ArticleController::class, 'update'])->whereNumber('id');
+    Route::delete('/articles/{id}', [App\Http\Controllers\Api\ArticleController::class, 'destroy'])->whereNumber('id');
+
     Route::get('/overview', \App\Http\Controllers\Api\AdminOverviewController::class);
 
     // Dashboard

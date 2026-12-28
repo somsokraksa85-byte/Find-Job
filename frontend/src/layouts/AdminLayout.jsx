@@ -8,6 +8,7 @@ import {
   Flag,
   Globe,
   LayoutDashboard,
+  Lightbulb,
   LogOut,
   Mail,
   MessageSquare,
@@ -52,6 +53,7 @@ const NAV = {
     {
       label: "ប្រព័ន្ធ",
       items: [
+        { to: "/admin/articles", label: "គន្លឹះការងារ", icon: Lightbulb },
         { to: "/admin/catalog", label: "ប្រភេទ និងជំនាញ", icon: Tags },
         { to: "/admin/settings", label: "ការកំណត់", icon: Settings },
       ],

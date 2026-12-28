@@ -36,6 +36,7 @@ const TILES = {
   messages: "bg-teal-100 text-teal-700",
   reports: "bg-orange-100 text-orange-700",
   reviews: "bg-amber-100 text-amber-700",
+  articles: "bg-yellow-100 text-yellow-800",
   catalog: "bg-fuchsia-100 text-fuchsia-700",
   settings: "bg-slate-200 text-slate-700",
 };

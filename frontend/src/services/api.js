@@ -526,6 +526,26 @@ export const adminReviews = {
   delete: (id) => api.delete(`/admin/reviews/${id}`),
 };
 
+/** Career tips */
+export const articles = {
+  getAll: (params) => api.get("/articles", { params }),
+  getById: (id) => api.get(`/articles/${id}`),
+};
+
+// Sent as a form, because a cover can be part of it
+const articleForm = (values) => {
+  const form = new FormData();
+  Object.entries(values).forEach(([key, value]) => form.append(key, value));
+  return form;
+};
+
+export const adminArticles = {
+  getAll: () => api.get("/admin/articles"),
+  create: (values) => api.post("/admin/articles", articleForm(values)),
+  update: (id, values) => api.post(`/admin/articles/${id}`, articleForm(values)),
+  delete: (id) => api.delete(`/admin/articles/${id}`),
+};
+
 export const settings = {
   getPublic: () => api.get("/settings/public"),
   getAll: () => api.get("/admin/settings"),

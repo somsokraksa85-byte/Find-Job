@@ -13,7 +13,7 @@ use League\Flysystem\UnableToRetrieveMetadata;
 use League\Flysystem\UnableToWriteFile;
 
 /**
- * Keeps logos, covers and job pictures on Cloudinary, because a free server forgets its own files.
+ * Keeps logos, covers, job and article pictures on Cloudinary, because a free server forgets its own files.
  * Everything else, such as CVs, is private and stays on the disk it was on.
  */
 class CloudinaryPictures implements FilesystemAdapter
@@ -45,7 +45,7 @@ class CloudinaryPictures implements FilesystemAdapter
 
     private static function isPicture(string $path): bool
     {
-        return (bool) preg_match('~^(companies|jobs)/~', $path);
+        return (bool) preg_match('~^(companies|jobs|articles)/~', $path);
     }
 
     private static function address(string $cloud, string $path): string

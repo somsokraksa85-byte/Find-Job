@@ -1323,4 +1323,49 @@ class ApiTest extends TestCase
         $this->assertEqualsCanonicalizing(['id', 'name', 'logo', 'logo_url'], array_keys($first['company']));
         $this->assertEqualsCanonicalizing(['id', 'name', 'avatar'], array_intersect(array_keys($first['user']), ['id', 'name', 'avatar', 'email', 'phone']));
     }
+
+    public function test_admin_writes_articles_that_visitors_read(): void
+    {
+        Storage::fake('public');
+        $first = $this->getJson('/api/articles')->assertOk()->assertJsonPath('data.total', 4)
+            ->assertJsonMissingPath('data.data.0.body')->assertJsonMissingPath('data.data.0.cover')->json('data.data');
+        foreach ($first as $article) {
+            $this->assertFileExists(base_path('../frontend/public' . $article['cover_url']));
+            $this->getJson("/api/articles/{$article['id']}")->assertOk()->assertJsonCount(3, 'more')->assertJsonMissing(['body' => '']);
+        }
+
+        $text = ['title' => 'T', 'summary' => 'S', 'body' => "## H\n- one", 'status' => 'draft'];
+        $this->postJson('/api/admin/articles', $text)->assertUnauthorized();
+        foreach (['seeker', 'employer'] as $role) {
+            Sanctum::actingAs($this->user($role));
+            $this->postJson('/api/admin/articles', $text)->assertForbidden();
+            $this->deleteJson("/api/admin/articles/{$first[0]['id']}")->assertForbidden();
+        }
+
+        Sanctum::actingAs($this->user('admin'));
+        $this->postJson('/api/admin/articles', ['title' => ''])->assertJsonValidationErrors(['title', 'summary', 'body', 'status']);
+        $this->post('/api/admin/articles', $text + ['cover' => UploadedFile::fake()->create('a.svg', 5, 'image/svg+xml')], ['Accept' => 'application/json'])
+            ->assertJsonValidationErrors(['cover']);
+        $id = $this->post('/api/admin/articles', $text + ['cover' => UploadedFile::fake()->image('a.png')], ['Accept' => 'application/json'])
+            ->assertCreated()->assertJsonPath('data.published_at', null)->json('data.id');
+        $cover = \App\Models\Article::find($id)->cover;
+        Storage::disk('public')->assertExists($cover);
+
+        // Nobody else sees a draft
+        $this->getJson("/api/articles/$id")->assertNotFound();
+        $this->getJson('/api/articles')->assertJsonPath('data.total', 4);
+        $this->getJson('/api/admin/articles')->assertOk()->assertJsonCount(5, 'data')->assertJsonPath('data.0.body', $text['body']);
+
+        $date = $this->postJson("/api/admin/articles/$id", ['status' => 'published'])->assertOk()->assertJsonPath('data.title', 'T')->json('data.published_at');
+        $this->getJson('/api/articles')->assertJsonPath('data.data.0.id', $id);
+        $this->travel(2)->days();
+        $this->postJson("/api/admin/articles/$id", ['title' => 'New', 'remove_cover' => true])->assertOk()
+            ->assertJsonPath('data.published_at', $date)->assertJsonPath('data.cover_url', null);
+        Storage::disk('public')->assertMissing($cover);
+
+        $this->postJson("/api/admin/articles/$id", ['cover' => null, 'body' => ''])->assertJsonValidationErrors(['body']);
+        $this->deleteJson("/api/admin/articles/$id")->assertOk();
+        $this->deleteJson("/api/admin/articles/{$first[0]['id']}")->assertOk();
+        $this->getJson('/api/articles')->assertJsonPath('data.total', 3);
+    }
 }

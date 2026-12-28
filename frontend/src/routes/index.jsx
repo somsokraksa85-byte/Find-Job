@@ -17,6 +17,8 @@ import Jobs from "../pages/Jobs";
 import JobDetails from "../pages/JobDetails";
 import Companies from "../pages/Companies";
 import CompanyDetails from "../pages/CompanyDetails";
+import Articles from "../pages/Articles";
+import ArticleDetails from "../pages/ArticleDetails";
 import About from "../pages/About";
 import Contact from "../pages/Contact";
 import Terms from "../pages/Terms";
@@ -51,6 +53,8 @@ const AdminApplications = lazy(() => import("../pages/admin/Applications"));
 const AdminCatalog = lazy(() => import("../pages/admin/Catalog"));
 const AdminContactMessages = lazy(() => import("../pages/admin/ContactMessages"));
 const AdminReviews = lazy(() => import("../pages/admin/Reviews"));
+const AdminArticles = lazy(() => import("../pages/admin/Articles"));
+const AdminArticleEditor = lazy(() => import("../pages/admin/ArticleEditor"));
 const AdminSettings = lazy(() => import("../pages/admin/Settings"));
 
 // ================================================================
@@ -122,6 +126,8 @@ const AppRoutes = () => {
         <Route path="jobs/:id" element={<JobDetails />} />
         <Route path="companies" element={<Companies />} />
         <Route path="companies/:id" element={<CompanyDetails />} />
+        <Route path="tips" element={<Articles />} />
+        <Route path="tips/:id" element={<ArticleDetails />} />
         <Route path="about" element={<About />} />
         <Route path="contact" element={<Contact />} />
         <Route path="terms" element={<Terms />} />
@@ -212,6 +218,9 @@ const AppRoutes = () => {
         <Route path="catalog" element={<AdminCatalog />} />
         <Route path="messages" element={<AdminContactMessages />} />
         <Route path="reviews" element={<AdminReviews />} />
+        <Route path="articles" element={<AdminArticles />} />
+        <Route path="articles/new" element={<AdminArticleEditor />} />
+        <Route path="articles/:id" element={<AdminArticleEditor />} />
         <Route path="settings" element={<AdminSettings />} />
       </Route>
 

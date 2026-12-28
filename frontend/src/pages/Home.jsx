@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
-import { jobs, companies, categories as categoriesApi, reviews as reviewsApi } from "../services/api";
+import { articles, jobs, companies, categories as categoriesApi, reviews as reviewsApi } from "../services/api";
+import CareerTips from "../components/home/CareerTips";
 import CategoryExplorer from "../components/home/CategoryExplorer";
 import FeaturedJobs from "../components/home/FeaturedJobs";
 import GoodReviews from "../components/home/GoodReviews";
@@ -15,6 +16,7 @@ const Home = () => {
   const [latestJobs, setLatestJobs] = useState([]);
   const [featuredCompanies, setFeaturedCompanies] = useState([]);
   const [goodReviews, setGoodReviews] = useState([]);
+  const [tips, setTips] = useState([]);
   const [stats, setStats] = useState({});
   const [categoryList, setCategoryList] = useState(null); // null while loading
   const [loading, setLoading] = useState(true);
@@ -28,6 +30,10 @@ const Home = () => {
     reviewsApi
       .getFeatured()
       .then((res) => setGoodReviews(res.data.data))
+      .catch(() => {});
+    articles
+      .getAll({ per_page: 3 })
+      .then((res) => setTips(res.data.data.data))
       .catch(() => {});
   }, []);
 
@@ -87,6 +93,8 @@ const Home = () => {
       <TopCompanies companies={featuredCompanies} loading={loading} />
 
       <GoodReviews reviews={goodReviews} />
+
+      <CareerTips articles={tips} />
     </div>
   );
 };

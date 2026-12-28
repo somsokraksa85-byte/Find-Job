@@ -33,9 +33,9 @@ const Navbar = ({ unreadMessages = 0 }) => {
   const [openPanel, setOpenPanel] = useState("");
   const [scrolled, setScrolled] = useState(false);
 
-  // The bar is see-through on top of the dark Home, Jobs, Companies, About, Contact, Terms and Privacy headers, and white everywhere else
+  // The bar is see-through on top of the dark Home, Jobs, Companies, Tips, About, Contact, Terms and Privacy headers, and white everywhere else
   const onDark =
-    isMenuOpen || (["/", "/jobs", "/companies", "/about", "/contact", "/terms", "/privacy"].includes(pathname) && !scrolled && !openPanel);
+    isMenuOpen || (["/", "/jobs", "/companies", "/tips", "/about", "/contact", "/terms", "/privacy"].includes(pathname) && !scrolled && !openPanel);
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 24);
@@ -73,12 +73,14 @@ const Navbar = ({ unreadMessages = 0 }) => {
     ? [
         { name: "ការងារ", path: "/jobs", panel: true },
         { name: "ក្រុមហ៊ុន", path: "/companies" },
+        { name: "គន្លឹះការងារ", path: "/tips" },
         { name: "រក្សាទុក", path: "/seeker/saved-jobs" },
         { name: "ពាក្យសុំ", path: "/seeker/applications" },
       ]
     : [
         { name: "ការងារ", path: "/jobs", panel: true },
         { name: "ក្រុមហ៊ុន", path: "/companies" },
+        { name: "គន្លឹះការងារ", path: "/tips" },
         { name: "អំពីយើង", path: "/about" },
         { name: "ទំនាក់ទំនង", path: "/contact" },
       ];
