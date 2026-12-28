@@ -140,6 +140,14 @@ class ReviewController extends Controller
             ], 200);
         }
 
+        // Only people who dealt with the company can judge it
+        if (!$user->applications()->whereHas('job', fn ($job) => $job->where('company_id', $request->company_id))->exists()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'អ្នកអាចវាយតម្លៃបាន បន្ទាប់ពីដាក់ពាក្យធ្វើការនៅក្រុមហ៊ុននេះ'
+            ], 403);
+        }
+
         $review = Review::create([
             'user_id' => $user->id,
             'company_id' => $request->company_id,

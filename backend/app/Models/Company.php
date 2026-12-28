@@ -28,6 +28,29 @@ class Company extends Model
         'status',
     ];
 
+    private const STATUS_NEWS = [
+        'approved' => ['ក្រុមហ៊ុនត្រូវបានអនុម័ត', '«%s» ត្រូវបានអនុម័តហើយ។ ឥឡូវនេះអ្នកអាចប្រកាសការងារបាន'],
+        'rejected' => ['ក្រុមហ៊ុនមិនត្រូវបានអនុម័ត', '«%s» មិនត្រូវបានអនុម័តទេ។ សូមពិនិត្យព័ត៌មានក្រុមហ៊ុន ឬទាក់ទងមកយើង'],
+        'suspended' => ['ក្រុមហ៊ុនត្រូវបានផ្អាក', '«%s» និងការងាររបស់ក្រុមហ៊ុនត្រូវបានលាក់ជាបណ្តោះអាសន្ន។ សូមទាក់ទងមកយើង'],
+    ];
+
+    /** Tells the employer what an admin decided. Companies that an admin manages have nobody to tell. */
+    protected static function booted(): void
+    {
+        static::updated(function (Company $company) {
+            $news = self::STATUS_NEWS[$company->status] ?? null;
+            if ($news && $company->wasChanged('status') && $company->user()->where('role', 'employer')->exists()) {
+                Notification::create([
+                    'user_id' => $company->user_id,
+                    'title' => $news[0],
+                    'message' => sprintf($news[1], $company->name),
+                    'type' => 'company',
+                    'link' => '/employer/company',
+                ]);
+            }
+        });
+    }
+
     /**
      * Attributes to append to JSON serialization
      */

@@ -32,8 +32,13 @@ const Review = ({ review, company, mine, onEdit, onDelete }) => (
   </li>
 );
 
-/** Rating, how many of each star (click to filter) and the reviews. onWrite is missing when this person cannot write one. */
-const CompanyReviews = ({ company, myId, onWrite, onDelete }) => {
+const ApplyFirst = () => <p className="text-slate-600">ដាក់ពាក្យធ្វើការនៅក្រុមហ៊ុននេះសិន ទើបអាចសរសេរការវាយតម្លៃបាន។</p>;
+
+/**
+ * Rating, how many of each star (click to filter) and the reviews.
+ * onWrite is missing when this person cannot write one, applyFirst says that an application is what is missing.
+ */
+const CompanyReviews = ({ company, myId, onWrite, applyFirst, onDelete }) => {
   const [stars, setStars] = useState(0);
   const [shown, setShown] = useState(STEP);
   const reviews = company.reviews || [];
@@ -46,7 +51,7 @@ const CompanyReviews = ({ company, myId, onWrite, onDelete }) => {
         <Mascot mood="happy" className="size-24 shrink-0" />
         <div className="flex-1">
           <p className="text-lg font-bold text-slate-900">មិនទាន់មានការវាយតម្លៃទេ</p>
-          <p className="text-slate-600">ធ្លាប់ធ្វើការ ឬសម្ភាសន៍នៅទីនេះ? ប្រាប់អ្នកដទៃផង។</p>
+          {applyFirst ? <ApplyFirst /> : <p className="text-slate-600">ធ្លាប់ធ្វើការ ឬសម្ភាសន៍នៅទីនេះ? ប្រាប់អ្នកដទៃផង។</p>}
         </div>
         {onWrite && (
           <Button size="xl" className="h-12 rounded-full" onClick={onWrite}>
@@ -102,6 +107,11 @@ const CompanyReviews = ({ company, myId, onWrite, onDelete }) => {
           </Button>
         )}
       </div>
+      {applyFirst && (
+        <div className="mt-3 px-2">
+          <ApplyFirst />
+        </div>
+      )}
       {stars > 0 && (
         <button type="button" onClick={() => setStars(0)} className="mt-4 h-10 pl-4 pr-3 inline-flex items-center gap-1.5 rounded-full bg-blue-100 font-semibold text-blue-800 hover:bg-blue-200 cursor-pointer">
           {stars} ផ្កាយ <X className="size-4" />

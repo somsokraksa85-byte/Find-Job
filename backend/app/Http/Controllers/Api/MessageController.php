@@ -105,6 +105,24 @@ class MessageController extends Controller
             ], 400);
         }
 
+        $receiver = User::with('company')->find($request->receiver_id);
+        if (!$this->mayWrite($user, $receiver)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'You cannot write to this person'
+            ], 403);
+        }
+
+        // The application of somebody else has no place in this chat
+        $application = $request->application_id ? Application::with('job.company')->find($request->application_id) : null;
+        $pair = [$user->id, $receiver->id];
+        if ($application && (!in_array($application->user_id, $pair) || !in_array($application->job->company?->user_id, $pair))) {
+            return response()->json([
+                'success' => false,
+                'message' => 'This application is not about the two of you'
+            ], 422);
+        }
+
         if ($request->reply_to_id && !Message::between($user->id, $request->receiver_id)->whereKey($request->reply_to_id)->exists()) {
             return response()->json([
                 'success' => false,
@@ -152,8 +170,7 @@ class MessageController extends Controller
 
         $partner = User::with('company')->find($userId, ['id', 'name', 'avatar', 'role']);
         $application = $partner ? $this->applicationBetween($user, $partner) : null;
-        // Seekers can write to any employer. Other people stay unknown until there is a reason to talk.
-        $known = $partner && ($partner->role === 'employer' || $application || $messages->isNotEmpty());
+        $known = $partner && $this->mayWrite($user, $partner);
 
         return response()->json([
             'success' => true,
@@ -161,6 +178,18 @@ class MessageController extends Controller
             'partner' => $known ? $this->asPartner($partner, $user) : null,
             'application' => $application,
         ]);
+    }
+
+    /**
+     * Seekers can write to any employer, and employers to the people who applied to them.
+     * Everyone can answer in a chat that exists. Admins can write to all.
+     */
+    private function mayWrite(User $from, User $to): bool
+    {
+        return $from->role === 'admin'
+            || ($from->role === 'seeker' && $to->role === 'employer')
+            || ($from->role === 'employer' && $to->role === 'seeker' && $this->applicationBetween($from, $to))
+            || Message::between($from->id, $to->id)->exists();
     }
 
     /** The newest application of one of them to the company of the other */

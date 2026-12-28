@@ -16,7 +16,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/context/AuthContext";
 import { useSettings } from "@/context/SettingsContext";
 import { errorText } from "@/hooks/useAdminList";
-import { useAppliedJobs } from "@/hooks/useAppliedJobs";
+import { useApplied } from "@/hooks/useAppliedJobs";
 import { useFollowedCompanies } from "@/hooks/useFollowedCompanies";
 import { useSavedJobs } from "@/hooks/useSavedJobs";
 import { copyCompanyLink } from "@/lib/share";
@@ -39,7 +39,7 @@ const CompanyDetails = () => {
   const [wasFollowing, setWasFollowing] = useState(null);
   const followed = useFollowedCompanies();
   const saved = useSavedJobs();
-  const applied = useAppliedJobs();
+  const applied = useApplied();
 
   const load = useCallback(
     () =>
@@ -88,6 +88,8 @@ const CompanyDetails = () => {
   const isSeeker = user?.role === "seeker";
   const isOwner = user?.role === "employer" && company.user_id === user.id;
   const mine = company.reviews.find((review) => isSeeker && review.user_id === user.id);
+  // Only people who applied here can write a review. Guests sign in first.
+  const mayReview = reviewsOpen && (!user || (isSeeker && (Boolean(mine) || applied.companies.has(company.id))));
   const following = followed.has(company.id);
   const before = wasFollowing ?? following;
   const followers = company.followers_count + (following ? 1 : 0) - (before ? 1 : 0);
@@ -184,7 +186,7 @@ const CompanyDetails = () => {
             <h2 id="jobs-title" className={heading}>
               ការងារកំពុងបើក
             </h2>
-            <CompanyJobs key={company.id} company={company} saved={saved} applied={applied} />
+            <CompanyJobs key={company.id} company={company} saved={saved} applied={applied.jobs} />
           </section>
           <section id="reviews" className={section} aria-labelledby="reviews-title">
             <h2 id="reviews-title" className={heading}>
@@ -194,7 +196,8 @@ const CompanyDetails = () => {
               key={company.id}
               company={company}
               myId={isSeeker ? user.id : null}
-              onWrite={reviewsOpen && (!user || isSeeker) ? write : undefined}
+              onWrite={mayReview ? write : undefined}
+              applyFirst={reviewsOpen && isSeeker && applied.ready && !mayReview}
               onDelete={deleteReview}
             />
           </section>

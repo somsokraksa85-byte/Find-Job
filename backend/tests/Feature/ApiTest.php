@@ -1218,4 +1218,80 @@ class ApiTest extends TestCase
             \Illuminate\Support\Facades\File::deleteDirectory($root);
         }
     }
+
+    public function test_only_applicants_can_review_a_company(): void
+    {
+        $employer = $this->employer();
+        $other = $this->employer();
+        $seeker = $this->user('seeker');
+        $review = fn ($boss, $stars) => $this->postJson('/api/reviews', ['company_id' => $boss->company->id, 'rating' => $stars, 'comment' => 'text']);
+        Sanctum::actingAs($seeker);
+        $review($employer, 1)->assertForbidden();
+        $application = Application::create(['job_id' => $this->job($employer)->id, 'user_id' => $seeker->id, 'status' => 'pending', 'applied_at' => now()]);
+        $review($other, 1)->assertForbidden();
+        $review($employer, 5)->assertCreated();
+
+        // Someone who already wrote one can still correct it
+        $application->delete();
+        $review($employer, 4)->assertOk()->assertJsonPath('data.rating', 4);
+        $this->assertDatabaseCount('reviews', 1);
+    }
+
+    public function test_employer_hears_what_the_admin_decided(): void
+    {
+        $employer = $this->employer('pending');
+        $id = $employer->company->id;
+        $admin = $this->user('admin');
+        $news = fn () => $employer->notifications()->where('type', 'company')->count();
+        Sanctum::actingAs($admin);
+        $this->putJson("/api/admin/companies/$id/status", ['status' => 'approved'])->assertOk();
+        $this->assertDatabaseHas('notifications', ['user_id' => $employer->id, 'type' => 'company', 'link' => '/employer/company', 'title' => 'ក្រុមហ៊ុនត្រូវបានអនុម័ត']);
+
+        // The same status again, or another change, is no news
+        $this->putJson("/api/admin/companies/$id/status", ['status' => 'approved'])->assertOk();
+        $this->putJson("/api/admin/companies/$id", ['name' => 'New name'])->assertOk();
+        $this->assertSame(1, $news());
+        $this->putJson("/api/admin/companies/$id", ['status' => 'rejected'])->assertOk();
+        $this->putJson("/api/admin/companies/$id/status", ['status' => 'suspended'])->assertOk();
+        $this->assertSame(3, $news());
+
+        // A company of the admin has no employer to tell
+        $own = $admin->company()->create(['name' => 'Client', 'status' => 'pending']);
+        $this->putJson("/api/admin/companies/{$own->id}/status", ['status' => 'approved'])->assertOk();
+        $this->assertSame(0, $admin->notifications()->where('type', 'company')->count());
+    }
+
+    public function test_strangers_cannot_write_to_each_other(): void
+    {
+        $employer = $this->employer();
+        $rival = $this->employer();
+        $seeker = $this->user('seeker');
+        $stranger = $this->user('seeker');
+        $write = function ($from, $to, $more = []) {
+            Sanctum::actingAs($from);
+
+            return $this->postJson('/api/messages', ['receiver_id' => $to->id, 'message' => 'Hi'] + $more);
+        };
+        $write($seeker, $stranger)->assertForbidden();
+        $write($employer, $rival)->assertForbidden();
+        $write($employer, $seeker)->assertForbidden();
+        $write($seeker, $this->user('admin'))->assertForbidden();
+        $this->assertDatabaseCount('messages', 0);
+        $this->assertDatabaseCount('notifications', 0);
+        Sanctum::actingAs($employer);
+        $this->getJson("/api/messages/conversation/{$rival->id}")->assertOk()->assertJsonPath('partner', null);
+
+        // An application opens the chat for that company only, and only for the two of them
+        $mine = Application::create(['job_id' => $this->job($employer)->id, 'user_id' => $seeker->id, 'status' => 'pending', 'applied_at' => now()]);
+        $write($employer, $seeker, ['application_id' => $mine->id])->assertCreated();
+        $write($rival, $seeker)->assertForbidden();
+        $write($stranger, $employer, ['application_id' => $mine->id])->assertUnprocessable();
+
+        // A seeker may start, then the employer may answer. An admin may always write, and gets an answer.
+        $write($stranger, $rival)->assertCreated();
+        $write($rival, $stranger)->assertCreated();
+        $admin = $this->user('admin');
+        $write($admin, $stranger)->assertCreated();
+        $write($stranger, $admin)->assertCreated();
+    }
 }
