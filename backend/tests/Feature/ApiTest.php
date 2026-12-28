@@ -1294,4 +1294,33 @@ class ApiTest extends TestCase
         $write($admin, $stranger)->assertCreated();
         $write($stranger, $admin)->assertCreated();
     }
+
+    public function test_home_page_shows_three_good_reviews_or_none(): void
+    {
+        $shown = $this->employer()->company;
+        $hidden = $this->employer('suspended')->company;
+        $add = function ($company, $rating, $daysAgo, $status = 'approved') {
+            $review = \App\Models\Review::create(['company_id' => $company->id, 'user_id' => $this->user('seeker')->id,
+                'rating' => $rating, 'comment' => 'text', 'status' => $status]);
+            $review->forceFill(['created_at' => now()->subDays($daysAgo)])->save();
+
+            return $review->id;
+        };
+        $add($shown, 3, 0);
+        $add($shown, 5, 0, 'rejected');
+        $add($hidden, 5, 0);
+        $oldest = $add($shown, 5, 9);
+        $second = $add($shown, 4, 2);
+        $this->getJson('/api/reviews/featured')->assertOk()->assertJsonCount(0, 'data');
+
+        $third = $add($shown, 5, 3);
+        $ids = fn () => array_column($this->getJson('/api/reviews/featured')->assertOk()->json('data'), 'id');
+        $this->assertSame([$second, $third, $oldest], $ids());
+        $newest = $add($shown, 4, 1);
+        $this->assertSame([$newest, $second, $third], $ids());
+
+        $first = $this->getJson('/api/reviews/featured')->json('data.0');
+        $this->assertEqualsCanonicalizing(['id', 'name', 'logo', 'logo_url'], array_keys($first['company']));
+        $this->assertEqualsCanonicalizing(['id', 'name', 'avatar'], array_intersect(array_keys($first['user']), ['id', 'name', 'avatar', 'email', 'phone']));
+    }
 }

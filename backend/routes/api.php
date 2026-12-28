@@ -255,6 +255,7 @@ Route::middleware(['auth:sanctum', 'role:seeker'])->prefix('job-alerts')->group(
 // ================================================================
 Route::prefix('reviews')->group(function () {
     Route::get('/', [App\Http\Controllers\Api\ReviewController::class, 'index']);
+    Route::get('/featured', [App\Http\Controllers\Api\ReviewController::class, 'featured']);
     Route::get('/company/{companyId}', [App\Http\Controllers\Api\ReviewController::class, 'byCompany']);
     Route::get('/{id}', [App\Http\Controllers\Api\ReviewController::class, 'show']);
 

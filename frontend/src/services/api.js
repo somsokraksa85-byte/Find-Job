@@ -421,6 +421,7 @@ export const messages = {
 
 export const reviews = {
   getAll: () => api.get("/reviews"),
+  getFeatured: () => api.get("/reviews/featured"),
   getByCompany: (companyId) => api.get(`/reviews/company/${companyId}`),
   getById: (id) => api.get(`/reviews/${id}`),
   create: (data) => api.post("/reviews", data),

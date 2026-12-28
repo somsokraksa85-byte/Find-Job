@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from "react";
-import { jobs, companies, categories as categoriesApi } from "../services/api";
+import { jobs, companies, categories as categoriesApi, reviews as reviewsApi } from "../services/api";
 import CategoryExplorer from "../components/home/CategoryExplorer";
 import FeaturedJobs from "../components/home/FeaturedJobs";
+import GoodReviews from "../components/home/GoodReviews";
 import Hero from "../components/home/Hero";
 import LatestJobs from "../components/home/LatestJobs";
 import TopCompanies from "../components/home/TopCompanies";
@@ -13,6 +14,7 @@ const Home = () => {
   const [featuredJobs, setFeaturedJobs] = useState([]);
   const [latestJobs, setLatestJobs] = useState([]);
   const [featuredCompanies, setFeaturedCompanies] = useState([]);
+  const [goodReviews, setGoodReviews] = useState([]);
   const [stats, setStats] = useState({});
   const [categoryList, setCategoryList] = useState(null); // null while loading
   const [loading, setLoading] = useState(true);
@@ -22,6 +24,11 @@ const Home = () => {
   useEffect(() => {
     fetchHomeData();
     fetchCategories();
+    // The page is complete without them
+    reviewsApi
+      .getFeatured()
+      .then((res) => setGoodReviews(res.data.data))
+      .catch(() => {});
   }, []);
 
   const fetchHomeData = async () => {
@@ -78,6 +85,8 @@ const Home = () => {
       <LatestJobs jobs={recentJobs} saved={saved} loading={loading} />
 
       <TopCompanies companies={featuredCompanies} loading={loading} />
+
+      <GoodReviews reviews={goodReviews} />
     </div>
   );
 };

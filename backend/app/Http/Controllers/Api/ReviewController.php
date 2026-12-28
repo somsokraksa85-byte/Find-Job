@@ -28,6 +28,27 @@ class ReviewController extends Controller
     }
 
     /**
+     * The 3 newest good reviews for the home page. Fewer than 3 looks empty, so then there are none.
+     */
+    public function featured()
+    {
+        $reviews = Review::shown()
+            ->where('rating', '>=', 4)
+            ->whereHas('company', fn ($company) => $company->shown())
+            ->with(['user:id,name,avatar', 'company:id,name,logo'])
+            ->latest()
+            ->latest('id')
+            ->take(3)
+            ->get(['id', 'user_id', 'company_id', 'rating', 'title', 'comment', 'created_at']);
+        $reviews->each(fn (Review $review) => $review->company->setAppends(['logo_url']));
+
+        return response()->json([
+            'success' => true,
+            'data' => $reviews->count() === 3 ? $reviews : []
+        ]);
+    }
+
+    /**
      * Get reviews by company
      */
     public function byCompany($companyId)
